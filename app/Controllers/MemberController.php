@@ -836,7 +836,7 @@ HTML);
             }
 
             if (!$this->isValidSignupPassword($password)) {
-                throw new \Exception('비밀번호는 8자~20자이며 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.');
+                throw new \Exception('비밀번호는 8자 이상 20자 이하이며, 영문자와 숫자를 각각 1자 이상 포함해야 합니다. 공백은 사용할 수 없습니다.');
             }
 
             if ($authVerified) {
@@ -1597,7 +1597,7 @@ HTML);
     }
 
     /**
-     * 비밀번호는 영문 대문자·소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 한다.
+     * 비밀번호는 공백 없이 8~20자이며, 영문자와 숫자를 각각 1개 이상 포함해야 한다.
      */
     private function isValidSignupPassword(string $password): bool
     {
@@ -1605,10 +1605,8 @@ HTML);
             return false;
         }
 
-        return preg_match('/[A-Z]/', $password)
-            && preg_match('/[a-z]/', $password)
-            && preg_match('/\d/', $password)
-            && preg_match('/[^A-Za-z0-9\s]/', $password);
+        return preg_match('/[A-Za-z]/', $password)
+            && preg_match('/\d/', $password);
     }
 
     private function rejoinRestrictionMessage(?string $deletedAt): string

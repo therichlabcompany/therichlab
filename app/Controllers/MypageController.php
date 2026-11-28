@@ -2329,13 +2329,26 @@ class MypageController extends BaseController
             ]);
         }
 
+        $validRegions = [
+            'seoul', 'gyeonggi', 'incheon_bucheon', 'seoul_incheon_gyeonggi',
+            'busan_ulsan_gyeongnam', 'daegu_gyeongbuk', 'daejeon_sejong_chungnam',
+            'cheongju_chungbuk', 'gwangju_jeonnam', 'jeonju_jeonbuk',
+            'chuncheon_gangwon', 'jeju',
+        ];
+        if (!in_array($region, $validRegions, true)) {
+            return $this->response->setJSON([
+                'result' => 'fail',
+                'msg' => '올바른 광고 지역을 선택해주세요.'
+            ]);
+        }
+
         $priceMap = [
             '1m' => 500000
         ];
 
         $model = new \App\Models\AdMasterModel();
 
-        $model->insert([
+        $inserted = $model->insert([
             'fc_member_id' => $memberId,
             'ad_type' => 'region_fc',
             'status' => 'apply',
@@ -2344,6 +2357,13 @@ class MypageController extends BaseController
 
             'amount' => $priceMap[$plan] ?? 0,
         ]);
+
+        if ($inserted === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'result' => 'fail',
+                'msg' => '광고 신청을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.'
+            ]);
+        }
 
         return $this->response->setJSON([
             'result' => 'success',

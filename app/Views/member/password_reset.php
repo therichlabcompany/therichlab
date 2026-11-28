@@ -8,7 +8,7 @@
                 <label class="form-label" for="reset-password">새 비밀번호</label>
                 <input class="form-input" id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="20" placeholder="새 비밀번호를 입력해주세요." required>
                 <input class="form-input" id="reset-password-confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="8" maxlength="20" placeholder="새 비밀번호를 다시 한번 입력해주세요." required>
-                <p id="password-reset-hint" class="form-text" aria-live="polite">8자~20자 내로 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해주세요.</p>
+                <p id="password-reset-hint" class="form-text" aria-live="polite">8자 이상 20자 이하, 영문자와 숫자를 각각 1자 이상 포함해주세요. 공백은 사용할 수 없습니다.</p>
             </div>
             <div class="form-actions"><button id="password-reset-submit" type="submit">계속</button></div>
         </form>
@@ -26,10 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const input = String(value || '');
         if (input.length < 8 || input.length > 20) return '비밀번호는 8자 이상 20자 이하로 입력해주세요.';
         if (/\s/.test(input)) return '비밀번호에는 공백을 사용할 수 없습니다.';
-        if (!/[A-Z]/.test(input)) return '비밀번호에 영문 대문자를 1자 이상 포함해주세요.';
-        if (!/[a-z]/.test(input)) return '비밀번호에 영문 소문자를 1자 이상 포함해주세요.';
+        if (!/[A-Za-z]/.test(input)) return '비밀번호에 영문자를 1자 이상 포함해주세요.';
         if (!/\d/.test(input)) return '비밀번호에 숫자를 1자 이상 포함해주세요.';
-        if (!/[^A-Za-z0-9\s]/.test(input)) return '비밀번호에 특수문자를 1자 이상 포함해주세요.';
         return '';
     }
 
@@ -45,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (confirm.value !== '' && !matches) {
             hint.textContent = '비밀번호 확인이 일치하지 않습니다.';
         } else {
-            hint.textContent = '8자~20자 내로 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해주세요.';
+            hint.textContent = '8자 이상 20자 이하, 영문자와 숫자를 각각 1자 이상 포함해주세요. 공백은 사용할 수 없습니다.';
         }
     }
 

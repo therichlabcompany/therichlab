@@ -59,6 +59,7 @@ class InsuranceInController extends BaseController
             ->join('my_fc_profile_activity pa', 'pa.member_uid = a.fc_member_uid', 'left')
             ->join('(SELECT fc_member_uid, AVG(rating) rating, COUNT(*) rating_count FROM my_fc_counsel_review WHERE deleted_at IS NULL GROUP BY fc_member_uid) rv', 'rv.fc_member_uid = a.fc_member_uid', 'left', false)
             ->where('a.question_id', $id)->where('a.status', 'DISPLAY')->where('a.deleted_at', null)
+            ->where('m.deleted_at IS NULL', null, false)
             ->orderBy('a.created_at', 'ASC')->get()->getResultArray();
 
         return $this->renderView('insurance_in/view', [
@@ -224,7 +225,7 @@ class InsuranceInController extends BaseController
         $builder = $this->db->table('my_fc_insurance_in_question q')
             ->select('q.*, COUNT(a.answer_id) answer_count, MAX(a.created_at) last_answer_at,
                 SUBSTRING_INDEX(GROUP_CONCAT(m.name ORDER BY a.created_at ASC), ",", 1) first_fc_name', false)
-            ->join('my_fc_insurance_in_answer a', "a.question_id = q.question_id AND a.status = 'DISPLAY' AND a.deleted_at IS NULL", 'left', false)
+            ->join('my_fc_insurance_in_answer a', "a.question_id = q.question_id AND a.status = 'DISPLAY' AND a.deleted_at IS NULL AND EXISTS (SELECT 1 FROM my_fc_member active_fc WHERE active_fc.member_uid = a.fc_member_uid AND active_fc.deleted_at IS NULL)", 'left', false)
             ->join('my_fc_member m', 'm.member_uid = a.fc_member_uid', 'left')
             ->where('q.status', 'OPEN')->where('q.deleted_at', null)->groupBy('q.question_id');
         if ($keyword !== '') $builder->groupStart()->like('q.title', $keyword)->orLike('q.body', $keyword)->groupEnd();
@@ -240,7 +241,12 @@ class InsuranceInController extends BaseController
 
     private function answerRow(int $questionId, int $answerId): array
     {
-        $row = $this->db->table('my_fc_insurance_in_answer')->where(['question_id' => $questionId, 'answer_id' => $answerId, 'status' => 'DISPLAY'])->get()->getRowArray();
+        $row = $this->db->table('my_fc_insurance_in_answer a')
+            ->join('my_fc_member m', 'm.member_uid = a.fc_member_uid', 'inner')
+            ->where(['a.question_id' => $questionId, 'a.answer_id' => $answerId, 'a.status' => 'DISPLAY'])
+            ->where('a.deleted_at IS NULL', null, false)
+            ->where('m.deleted_at IS NULL', null, false)
+            ->get()->getRowArray();
         if (!$row) throw PageNotFoundException::forPageNotFound();
         return $row;
     }

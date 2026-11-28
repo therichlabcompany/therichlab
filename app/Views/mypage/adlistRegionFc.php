@@ -80,6 +80,12 @@
                     </button>
                 </li>
                 <li>
+                    <button type="button" class="c-modal-option" data-value="seoul_incheon_gyeonggi">
+                        <span class="c-modal-option-label">수도권</span>
+                        <span class="c-modal-option-ico"></span>
+                    </button>
+                </li>
+                <li>
                     <button type="button" class="c-modal-option" data-value="incheon_bucheon">
                         <span class="c-modal-option-label">인천/부천</span>
                         <span class="c-modal-option-ico"></span>
@@ -106,7 +112,7 @@
 
                  <li>
                     <button type="button" class="c-modal-option" data-value="cheongju_chungbuk">
-                        <span class="c-modal-option-label">청주/충북</span>
+                        <span class="c-modal-option-label">충북</span>
                         <span class="c-modal-option-ico"></span>
                     </button>
                 </li>
@@ -119,13 +125,13 @@
                 </li>
                 <li>
                     <button type="button" class="c-modal-option" data-value="jeonju_jeonbuk">
-                        <span class="c-modal-option-label">전주/전북</span>
+                        <span class="c-modal-option-label">전북</span>
                         <span class="c-modal-option-ico"></span>
                     </button>
                 </li>
                 <li>
                     <button type="button" class="c-modal-option" data-value="chuncheon_gangwon">
-                        <span class="c-modal-option-label">춘천/강원</span>
+                        <span class="c-modal-option-label">강원</span>
                         <span class="c-modal-option-ico"></span>
                     </button>
                 </li>
@@ -147,37 +153,11 @@
 <script>
 (function () {
 
-    const trigger = document.getElementById('ad-region-trigger');
     const hidden = document.getElementById('ad-region-value');
     const form = document.getElementById('adRegionForm');
     const submitBtn = form.querySelector('.btn-primary');
 
-    // =========================
-    // 1. 지역 선택 이벤트
-    // =========================
-    document.querySelectorAll('.c-modal-option').forEach(btn => {
-        btn.addEventListener('click', function () {
-            const value = this.dataset.value;
-            const label = this.querySelector('.c-modal-option-label')?.innerText;
-
-            if (!value) return;
-
-            // hidden 값 세팅
-            hidden.value = value;
-
-            // 버튼 UI 변경
-            trigger.innerHTML = `
-                <span>${label}</span>
-            `;
-
-            // 버튼 활성화 체크
-            checkValid();
-        });
-    });
-
-    // =========================
-    // 2. submit 가능 여부 체크
-    // =========================
+    // 공통 팝업의 확인 버튼을 눌렀을 때 확정된 값으로 신청 버튼 상태를 갱신한다.
     function checkValid() {
         const region = hidden.value;
         const plan = document.querySelector('input[name="ad_plan"]:checked');
@@ -186,6 +166,11 @@
     }
 
     document.addEventListener('change', checkValid);
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('#popup-ad-region [data-popup-confirm]')) {
+            window.setTimeout(checkValid, 0);
+        }
+    });
 
     // =========================
     // 3. AJAX submit

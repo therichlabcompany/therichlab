@@ -16,43 +16,20 @@ class Home extends BaseController
 
     public function index(): string
     {
-        helper(['region', 'insurance']);
-
-        $header_class = "main-page";
-
-        $popup_page = [];
-        $modal_page = [];
-
-        $regionOptions = $this->modalOptions('region_modal.php', true);
-        $insuranceOptions = $this->modalOptions('insurance_modal.php', true);
-        $languageOptions = $this->languageOptions();
-
-        $adFcList = $this->mainRecommendFcList();
-        $productFcList = $this->activeProductFcList();
-        $languageFcList = $this->activeLanguageFcList();
-        $reviewList = $this->activeReviewList();
-        $insuranceInList = $this->activeInsuranceInList();
-        $topBannerAds = $this->activeBannerAds('top');
-        $bottomBannerAds = $this->activeBannerAds('bottom');
-
-        return $this->renderView('main/index_pro', [
-            "header_class" => $header_class,
-            "popup_page" => $popup_page,
-            "modal_page" => $modal_page,
-            "ad_fc_list" => $adFcList,
-            "product_fc_list" => $productFcList,
-            "language_fc_list" => $languageFcList,
-            "review_list" => $reviewList,
-            "insurance_in_list" => $insuranceInList,
-            "region_options" => $regionOptions,
-            "insurance_options" => $insuranceOptions,
-            "language_options" => $languageOptions,
-            "top_banner_ads" => $topBannerAds,
-            "bottom_banner_ads" => $bottomBannerAds,
-        ]);
+        return $this->renderMainHomepage();
     }
 
     public function index_pro(): string
+    {
+        return $this->renderMainHomepage();
+    }
+
+    public function reviewPopupTest(): string
+    {
+        return $this->renderMainHomepage(true);
+    }
+
+    private function renderMainHomepage(bool $showReviewFcProfile = false): string
     {
         helper(['region', 'insurance']);
 
@@ -68,12 +45,14 @@ class Home extends BaseController
         $adFcList = $this->mainRecommendFcList();
         $productFcList = $this->activeProductFcList();
         $languageFcList = $this->activeLanguageFcList();
-        $reviewList = $this->activeReviewList();
+        $reviewList = $this->activeReviewList($showReviewFcProfile);
         $insuranceInList = $this->activeInsuranceInList();
         $topBannerAds = $this->activeBannerAds('top');
         $bottomBannerAds = $this->activeBannerAds('bottom');
 
-        return $this->renderView('main/index_pro', [
+        $view = $showReviewFcProfile ? 'main/index_review_popup_test' : 'main/index_pro';
+
+        return $this->renderView($view, [
             "header_class" => $header_class,
             "popup_page" => $popup_page,
             "modal_page" => $modal_page,
@@ -87,6 +66,7 @@ class Home extends BaseController
             "language_options" => $languageOptions,
             "top_banner_ads" => $topBannerAds,
             "bottom_banner_ads" => $bottomBannerAds,
+            "show_review_fc_profile" => $showReviewFcProfile,
         ]);
     }
 
@@ -273,17 +253,17 @@ class Home extends BaseController
             ->getResultArray();
     }
 
-    private function activeReviewList(): array
+    private function activeReviewList(bool $includeFcProfile = false): array
     {
-        $rows = $this->reviewAdList();
+        $rows = $this->reviewAdList($includeFcProfile);
         if (!empty($rows)) {
             return $rows;
         }
 
-        return $this->recentReviewList(16);
+        return $this->recentReviewList(16, $includeFcProfile);
     }
 
-    private function reviewAdList(): array
+    private function reviewAdList(bool $includeFcProfile = false): array
     {
         $db = $this->db;
         $today = date('Y-m-d');
@@ -308,6 +288,16 @@ class Home extends BaseController
             ->orderBy('RAND()', '', false)
             ->limit(16);
 
+        if ($includeFcProfile) {
+            $builder->select('c.fc_member_uid, fc.name AS fc_name,
+                COALESCE(NULLIF(fp.profile_image, ""), NULLIF(fc.profile_image, "")) AS fc_profile_image,
+                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region', false)
+                ->join('my_fc_counsel c', 'c.counsel_uid = r.counsel_uid', 'left')
+                ->join('my_fc_member fc', 'fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL', 'left', false)
+                ->join('my_fc_profile fp', 'fp.member_uid = c.fc_member_uid', 'left')
+                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left');
+        }
+
         if ($db->fieldExists('display_status', 'my_fc_counsel_review')) {
             $builder->where('r.display_status', 'Y');
         }
@@ -315,7 +305,7 @@ class Home extends BaseController
         return $builder->get()->getResultArray();
     }
 
-    private function recentReviewList(int $limit = 16): array
+    private function recentReviewList(int $limit = 16, bool $includeFcProfile = false): array
     {
         $db = $this->db;
 
@@ -333,6 +323,16 @@ class Home extends BaseController
             ->orderBy('r.review_id', 'DESC')
             ->limit($limit);
 
+        if ($includeFcProfile) {
+            $builder->select('c.fc_member_uid, fc.name AS fc_name,
+                COALESCE(NULLIF(fp.profile_image, ""), NULLIF(fc.profile_image, "")) AS fc_profile_image,
+                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region', false)
+                ->join('my_fc_counsel c', 'c.counsel_uid = r.counsel_uid', 'left')
+                ->join('my_fc_member fc', 'fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL', 'left', false)
+                ->join('my_fc_profile fp', 'fp.member_uid = c.fc_member_uid', 'left')
+                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left');
+        }
+
         if ($db->fieldExists('display_status', 'my_fc_counsel_review')) {
             $builder->where('r.display_status', 'Y');
         }
@@ -349,7 +349,7 @@ class Home extends BaseController
         return $this->db->table('my_fc_insurance_in_question q')
             ->select('q.question_id, q.title, q.body, q.view_count, q.created_at, COUNT(a.answer_id) answer_count,
                 SUBSTRING_INDEX(GROUP_CONCAT(m.name ORDER BY a.created_at ASC), ",", 1) first_fc_name', false)
-            ->join('my_fc_insurance_in_answer a', "a.question_id = q.question_id AND a.status = 'DISPLAY' AND a.deleted_at IS NULL", 'left', false)
+            ->join('my_fc_insurance_in_answer a', "a.question_id = q.question_id AND a.status = 'DISPLAY' AND a.deleted_at IS NULL AND EXISTS (SELECT 1 FROM my_fc_member active_fc WHERE active_fc.member_uid = a.fc_member_uid AND active_fc.deleted_at IS NULL)", 'left', false)
             ->join('my_fc_member m', 'm.member_uid = a.fc_member_uid', 'left')
             ->where('q.status', 'OPEN')->where('q.deleted_at', null)
             ->groupBy('q.question_id')->orderBy('q.created_at', 'DESC')->limit(8)

@@ -65,7 +65,7 @@ $profileReadonly = true;
         autocomplete="new-password"
         placeholder="비밀번호를 다시한번 입력해주세요."
     />
-    <p class="form-text">8자~20자 내로 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해주세요.</p>
+    <p class="form-text">8자 이상 20자 이하, 영문자와 숫자를 각각 1자 이상 포함해주세요. 공백은 사용할 수 없습니다.</p>
 </div>
 <?php endif; ?>
 

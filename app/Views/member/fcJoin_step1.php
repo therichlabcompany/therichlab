@@ -85,20 +85,16 @@ function digitsOnly(value) {
 function isValidSignupPassword(value) {
     const password = String(value || '');
     return password.length >= 8 && password.length <= 20 && !/\s/.test(password)
-        && /[A-Z]/.test(password)
-        && /[a-z]/.test(password)
-        && /\d/.test(password)
-        && /[^A-Za-z0-9\s]/.test(password);
+        && /[A-Za-z]/.test(password)
+        && /\d/.test(password);
 }
 
 function signupPasswordIssue(value) {
     const password = String(value || '');
     if (password.length < 8 || password.length > 20) return '비밀번호는 8자 이상 20자 이하로 입력해주세요.';
     if (/\s/.test(password)) return '비밀번호에는 공백을 사용할 수 없습니다.';
-    if (!/[A-Z]/.test(password)) return '비밀번호에 영문 대문자를 1자 이상 포함해주세요.';
-    if (!/[a-z]/.test(password)) return '비밀번호에 영문 소문자를 1자 이상 포함해주세요.';
+    if (!/[A-Za-z]/.test(password)) return '비밀번호에 영문자를 1자 이상 포함해주세요.';
     if (!/\d/.test(password)) return '비밀번호에 숫자를 1자 이상 포함해주세요.';
-    if (!/[^A-Za-z0-9\s]/.test(password)) return '비밀번호에 특수문자를 1자 이상 포함해주세요.';
     return '';
 }
 
@@ -421,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const password = document.getElementById('password').value;
         const passwordConfirm = document.getElementById('password-confirm').value;
         if (!isValidSignupPassword(password)) {
-            window.alert('비밀번호는 8자~20자이며 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.');
+            window.alert('비밀번호는 8자 이상 20자 이하이며, 영문자와 숫자를 각각 1자 이상 포함해야 합니다.');
             return;
         }
         if (password !== passwordConfirm) {
