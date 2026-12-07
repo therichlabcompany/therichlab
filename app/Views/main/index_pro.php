@@ -1025,7 +1025,7 @@ $mainChunks = static function (array $rows, int $size): array {
     #mainReviewModal.main-review-profile .story-detail-wrap { width: 100%; max-width: 760px; margin-inline: auto; }
     #mainReviewModal.main-review-profile .story-detail-card { display: flex; flex-direction: column; min-width: 0; }
     #mainReviewModal.main-review-profile .main-review-story-content { margin-bottom: 12px; padding: 20px; border-radius: 12px; background: #fff; }
-    #mainReviewModal.main-review-profile .c-modal-foot > button { width: 100%; }
+    #mainReviewModal.main-review-profile .c-modal-foot > button { display: block; width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
     #mainReviewModal.main-review-profile .main-review-story-content > h3 { margin: 0 0 10px; color: #182230; font-size: clamp(22px, 3vw, 28px); font-weight: 800; line-height: 1.35; }
     #mainReviewModal.main-review-profile .main-review-story-content .story-detail-body { margin-bottom: 0; }
     #mainReviewModal.main-review-profile .main-review-fc-profile { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin: 0; padding: 16px; border: 0; border-radius: 12px; background: #f1f2f3; }
