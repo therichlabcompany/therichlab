@@ -643,7 +643,7 @@ $mainChunks = static function (array $rows, int $size): array {
     .main-review-list-actions { display: flex; width: 100%; gap: 8px; margin-top: 2px; }
     .main-review-list-actions a { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; min-height: 34px; padding: 6px 7px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #344054; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; white-space: nowrap; }
     .main-review-list-actions a:last-child { border-color: #d8dce1; background: #e9ebed; color: #344054; }
-    .main-review-list-review { display: flex; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; margin: 10px 12px 4px; padding: 14px 16px 10px; border: 1px solid #eceef0; border-radius: 10px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .main-review-list-review { display: flex; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; margin: 10px 12px 4px; padding: 14px 16px 10px; border: 0; border-radius: 10px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .main-review-list-review:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
     .main-review-list-review .main-review-list-label { margin-bottom: 8px; background: #f4f4f4; color: #5f6670; }
     .main-review-list-review .review-author { font-size: 14px; }
