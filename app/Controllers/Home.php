@@ -45,7 +45,8 @@ class Home extends BaseController
         $adFcList = $this->mainRecommendFcList();
         $productFcList = $this->activeProductFcList();
         $languageFcList = $this->activeLanguageFcList();
-        $reviewList = $this->activeReviewList($showReviewFcProfile);
+        // 후기 광고 카드와 상세 팝업에서 담당 FC 정보를 함께 표시한다.
+        $reviewList = $this->activeReviewList(true);
         $insuranceInList = $this->activeInsuranceInList();
         $topBannerAds = $this->activeBannerAds('top');
         $bottomBannerAds = $this->activeBannerAds('bottom');
@@ -66,7 +67,7 @@ class Home extends BaseController
             "language_options" => $languageOptions,
             "top_banner_ads" => $topBannerAds,
             "bottom_banner_ads" => $bottomBannerAds,
-            "show_review_fc_profile" => $showReviewFcProfile,
+            "show_review_fc_profile" => true,
         ]);
     }
 
@@ -289,13 +290,16 @@ class Home extends BaseController
             ->limit(16);
 
         if ($includeFcProfile) {
-            $builder->select('c.fc_member_uid, fc.name AS fc_name,
+            $fcReviewAggregate = $this->reviewAggregateSql($db);
+            $builder->select('fc.member_uid AS fc_member_uid, fc.name AS fc_name,
                 COALESCE(NULLIF(fp.profile_image, ""), NULLIF(fc.profile_image, "")) AS fc_profile_image,
-                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region', false)
+                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region,
+                IFNULL(fc_reviews.rating, 0) AS fc_rating, IFNULL(fc_reviews.rating_count, 0) AS fc_rating_count', false)
                 ->join('my_fc_counsel c', 'c.counsel_uid = r.counsel_uid', 'left')
-                ->join('my_fc_member fc', 'fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL', 'left', false)
+                ->join('my_fc_member fc', "fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL AND fc.status = 'ACTIVE' AND fc.fc_review_status = 'APPROVE'", 'left', false)
                 ->join('my_fc_profile fp', 'fp.member_uid = c.fc_member_uid', 'left')
-                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left');
+                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left')
+                ->join('(' . $fcReviewAggregate . ') fc_reviews', 'fc_reviews.fc_member_uid = fc.member_uid', 'left', false);
         }
 
         if ($db->fieldExists('display_status', 'my_fc_counsel_review')) {
@@ -324,13 +328,16 @@ class Home extends BaseController
             ->limit($limit);
 
         if ($includeFcProfile) {
-            $builder->select('c.fc_member_uid, fc.name AS fc_name,
+            $fcReviewAggregate = $this->reviewAggregateSql($db);
+            $builder->select('fc.member_uid AS fc_member_uid, fc.name AS fc_name,
                 COALESCE(NULLIF(fp.profile_image, ""), NULLIF(fc.profile_image, "")) AS fc_profile_image,
-                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region', false)
+                fp.company AS fc_company, fp.company_sub AS fc_company_sub, fp.ga AS fc_ga, fpa.region AS fc_region,
+                IFNULL(fc_reviews.rating, 0) AS fc_rating, IFNULL(fc_reviews.rating_count, 0) AS fc_rating_count', false)
                 ->join('my_fc_counsel c', 'c.counsel_uid = r.counsel_uid', 'left')
-                ->join('my_fc_member fc', 'fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL', 'left', false)
+                ->join('my_fc_member fc', "fc.member_uid = c.fc_member_uid AND fc.deleted_at IS NULL AND fc.status = 'ACTIVE' AND fc.fc_review_status = 'APPROVE'", 'left', false)
                 ->join('my_fc_profile fp', 'fp.member_uid = c.fc_member_uid', 'left')
-                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left');
+                ->join('my_fc_profile_activity fpa', 'fpa.member_uid = c.fc_member_uid', 'left')
+                ->join('(' . $fcReviewAggregate . ') fc_reviews', 'fc_reviews.fc_member_uid = fc.member_uid', 'left', false);
         }
 
         if ($db->fieldExists('display_status', 'my_fc_counsel_review')) {

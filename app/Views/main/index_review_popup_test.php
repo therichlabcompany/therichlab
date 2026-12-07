@@ -358,28 +358,10 @@ $mainChunks = static function (array $rows, int $size): array {
                             $fcProfileImage = profile_image_url($review['fc_profile_image'] ?? '');
                             ?>
                             <div class="swiper-slide">
-                                <button type="button" class="review-card main-review-list-split js-main-review-open"
-                                    data-review-index="<?= $mainReviewIndex++ ?>"
-                                    <?= !empty($review['ad_id']) ? 'data-ad-click-url="' . esc(base_url('ad/click/' . (int) $review['ad_id'])) . '"' : '' ?>>
-                                    <div class="main-review-list-company">
-                                        <span class="main-review-list-label">보험사 정보</span>
-                                        <?php if ($fcProfileImage !== ''): ?>
-                                            <img class="main-review-list-avatar" src="<?= esc($fcProfileImage) ?>" alt="" onerror="this.removeAttribute('src'); this.classList.add('is-empty');">
-                                        <?php else: ?>
-                                            <span class="main-review-list-avatar is-empty" aria-hidden="true"></span>
-                                        <?php endif; ?>
-                                        <strong><?= esc($review['fc_name'] ?? '담당 FC') ?></strong>
-                                        <span class="main-review-list-rating"><span aria-hidden="true">★</span> <?= number_format((float) ($review['rating'] ?? 0), 1) ?></span>
-                                        <span class="main-review-list-company-name"><?= esc($fcCompany !== '' ? $fcCompany : '소속 정보 없음') ?></span>
-                                        <?php if ($fcRegion !== ''): ?><span class="main-review-list-region"><?= esc($fcRegion) ?></span><?php endif; ?>
-                                        <?php if (!empty($review['fc_member_uid'])): ?>
-                                            <div class="main-review-list-actions">
-                                                <a href="<?= base_url('fc/view?uid=' . rawurlencode((string) $review['fc_member_uid'])) ?>" target="_blank" rel="noopener">프로필 보기</a>
-                                                <a href="<?= base_url('fc/counsel?uid=' . rawurlencode((string) $review['fc_member_uid'])) ?>">상담 신청</a>
-                                            </div>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="main-review-list-review">
+                                <div class="review-card main-review-list-split">
+                                    <button type="button" class="main-review-list-review js-main-review-open"
+                                        data-review-index="<?= $mainReviewIndex++ ?>"
+                                        <?= !empty($review['ad_id']) ? 'data-ad-click-url="' . esc(base_url('ad/click/' . (int) $review['ad_id'])) . '"' : '' ?>>
                                         <span class="main-review-list-label">후기</span>
                                         <p class="review-author"><?= esc($mainMaskName($review['reviewer_name'] ?? '')) ?></p>
                                         <div class="review-card-meta">
@@ -388,8 +370,30 @@ $mainChunks = static function (array $rows, int $size): array {
                                         </div>
                                         <h4><?= esc($review['title'] ?? '-') ?></h4>
                                         <p class="review-card-body"><?= esc($review['body'] ?? '') ?></p>
+                                        <span class="main-review-list-more">후기 상세 보기 <span aria-hidden="true">›</span></span>
+                                    </button>
+                                    <div class="main-review-list-company">
+                                        <span class="main-review-list-label">상담 담당 FC</span>
+                                        <div class="main-review-list-profile-row">
+                                            <?php if ($fcProfileImage !== ''): ?>
+                                                <img class="main-review-list-avatar" src="<?= esc($fcProfileImage) ?>" alt="" onerror="this.removeAttribute('src'); this.classList.add('is-empty');">
+                                            <?php else: ?>
+                                                <span class="main-review-list-avatar is-empty" aria-hidden="true"></span>
+                                            <?php endif; ?>
+                                            <div class="main-review-list-profile-info">
+                                                <strong><?= esc($review['fc_name'] ?? '담당 FC') ?></strong>
+                                                <span class="main-review-list-rating"><span aria-hidden="true">★</span> <?= number_format((float) ($review['fc_rating'] ?? 0), 1) ?> · 후기 <?= number_format((int) ($review['fc_rating_count'] ?? 0)) ?>건</span>
+                                                <span class="main-review-list-company-name"><?= esc($fcCompany !== '' ? $fcCompany : '소속 정보 없음') ?><?= $fcRegion !== '' ? ' · 상담 가능 지역 ' . esc($fcRegion) : '' ?></span>
+                                            </div>
+                                        </div>
+                                        <?php if (!empty($review['fc_member_uid'])): ?>
+                                            <div class="main-review-list-actions">
+                                                <a href="<?= base_url('fc/view?uid=' . rawurlencode((string) $review['fc_member_uid'])) ?>" target="_blank" rel="noopener">프로필 보기</a>
+                                                <a href="<?= base_url('fc/counsel?uid=' . rawurlencode((string) $review['fc_member_uid'])) ?>">상담 신청</a>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
-                                </button>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -572,6 +576,15 @@ $mainChunks = static function (array $rows, int $size): array {
                     <div class="swiper main-review-detail-swiper"><div class="swiper-wrapper">
                         <?php foreach ($reviewList as $review): ?>
                             <div class="swiper-slide"><article class="story-detail-card">
+                                <div class="main-review-story-content">
+                                    <h3><?= esc($review['title'] ?? '') ?></h3>
+                                    <div class="story-detail-meta">
+                                        <p class="c-rate"><span class="c-rate-star">★</span> <?= number_format((float) ($review['rating'] ?? 0), 1) ?></p>
+                                        <p><?= esc($mainMaskName($review['reviewer_name'] ?? '')) ?></p>
+                                        <time><?= !empty($review['created_at']) ? esc(date('Y.m.d', strtotime($review['created_at']))) : '-' ?></time>
+                                    </div>
+                                    <div class="story-detail-body"><p><?= nl2br(esc($review['body'] ?? '')) ?></p></div>
+                                </div>
                                 <?php if (!empty($show_review_fc_profile)): ?>
                                     <?php
                                     $fcCompany = !empty($review['fc_ga'])
@@ -581,16 +594,17 @@ $mainChunks = static function (array $rows, int $size): array {
                                     $fcRegion = implode(' · ', array_map(static fn ($region) => fc_region_label($region), $fcRegionLabels));
                                     $fcProfileImage = profile_image_url($review['fc_profile_image'] ?? '');
                                     ?>
-                                    <section class="main-review-fc-profile" aria-label="FC 프로필">
+                                    <section class="main-review-fc-profile" aria-label="상담을 진행한 보험설계사">
                                         <?php if ($fcProfileImage !== ''): ?>
                                             <img class="main-review-fc-profile-image" src="<?= esc($fcProfileImage) ?>" alt="" onerror="this.removeAttribute('src'); this.classList.add('is-empty');">
                                         <?php else: ?>
                                             <span class="main-review-fc-profile-image is-empty" aria-hidden="true"></span>
                                         <?php endif; ?>
                                         <div class="main-review-fc-profile-info">
-                                            <span class="main-review-fc-profile-label">담당 FC</span>
+                                            <span class="main-review-fc-profile-label">상담을 진행한 보험설계사</span>
                                             <strong><?= esc($review['fc_name'] ?? 'FC 프로필 정보 없음') ?></strong>
-                                            <span><?= esc($fcCompany !== '' ? $fcCompany : '소속 정보 없음') ?><?= $fcRegion !== '' ? ' · ' . esc($fcRegion) : '' ?></span>
+                                            <span><?= esc($fcCompany !== '' ? $fcCompany : '소속 정보 없음') ?><?= $fcRegion !== '' ? ' · 상담 가능 지역 ' . esc($fcRegion) : '' ?></span>
+                                            <span class="main-review-fc-profile-rating">★ <?= number_format((float) ($review['fc_rating'] ?? 0), 1) ?> · 후기 <?= number_format((int) ($review['fc_rating_count'] ?? 0)) ?>건</span>
                                         </div>
                                         <?php if (!empty($review['fc_member_uid'])): ?>
                                             <div class="main-review-fc-profile-actions">
@@ -600,13 +614,6 @@ $mainChunks = static function (array $rows, int $size): array {
                                         <?php endif; ?>
                                     </section>
                                 <?php endif; ?>
-                                <h3><?= esc($review['title'] ?? '') ?></h3>
-                                <div class="story-detail-meta">
-                                    <p class="c-rate"><span class="c-rate-star">★</span> <?= number_format((float) ($review['rating'] ?? 0), 1) ?></p>
-                                    <p><?= esc($mainMaskName($review['reviewer_name'] ?? '')) ?></p>
-                                    <time><?= !empty($review['created_at']) ? esc(date('Y.m.d', strtotime($review['created_at']))) : '-' ?></time>
-                                </div>
-                                <div class="story-detail-body"><p><?= nl2br(esc($review['body'] ?? '')) ?></p></div>
                             </article></div>
                         <?php endforeach; ?>
                     </div></div>
@@ -619,24 +626,31 @@ $mainChunks = static function (array $rows, int $size): array {
 <?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <style>
-    .review-bleed .review-card.main-review-list-split { display: grid; grid-template-columns: minmax(150px, .78fr) minmax(0, 1.22fr); min-height: 288px; padding: 0; font: inherit; text-align: left; cursor: pointer; }
-    .main-review-list-company { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 18px 14px; border-right: 1px solid var(--border); background: #f8fafc; text-align: center; }
-    .main-review-list-label { display: block; color: #607080; font-size: 12px; font-weight: 800; }
-    .main-review-list-avatar { display: block; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #e8edf3; }
+    #reviewSwiper.review-swiper.swiper-grid { min-height: 0; }
+    #reviewSwiper .swiper-slide > .review-card.main-review-list-split { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 2fr 1fr; height: 480px; min-height: 480px; overflow: hidden; padding: 0; border: 1px solid #e1e4e8; border-radius: 12px; box-shadow: 0 1px 4px rgba(16, 24, 40, .04); }
+    .main-review-list-company { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; min-width: 0; overflow: hidden; margin: 4px 12px 10px; padding: 9px 13px; border: 0; border-radius: 10px; background: #f2f3f4; text-align: left; }
+    .main-review-list-label { display: inline-flex; align-items: center; width: fit-content; padding: 2px 7px; border-radius: 5px; background: #f0f1f2; color: #626b75; font-size: 11px; font-weight: 700; }
+    .main-review-list-company > .main-review-list-label { grid-column: 1 / -1; }
+    .main-review-list-profile-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .main-review-list-avatar { display: block; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #e8edf3; }
     .main-review-list-avatar.is-empty { background: #e8edf3; }
-    .main-review-list-company strong { max-width: 100%; overflow-wrap: anywhere; color: #182230; font-size: 15px; }
+    .main-review-list-profile-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .main-review-list-profile-info strong { max-width: 100%; overflow: hidden; color: #182230; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
     .main-review-list-rating { color: #354256; font-size: 13px; font-weight: 700; }
+    .main-review-list-company > .main-review-list-profile-row .main-review-list-rating { grid-column: auto; }
     .main-review-list-rating > span { color: #f6c445; }
-    .main-review-list-company-name, .main-review-list-region { max-width: 100%; overflow-wrap: anywhere; color: #667085; font-size: 12px; line-height: 1.4; }
-    .main-review-list-actions { display: flex; width: 100%; gap: 6px; margin-top: 4px; }
+    .main-review-list-company-name, .main-review-list-region { max-width: 100%; overflow: hidden; color: #667085; font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+    .main-review-list-actions { display: flex; width: 100%; gap: 8px; margin-top: 2px; }
     .main-review-list-actions a { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; min-height: 34px; padding: 6px 7px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #344054; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; white-space: nowrap; }
-    .main-review-list-actions a:last-child { border-color: #087f72; background: #087f72; color: #fff; }
-    .main-review-list-review { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px; }
-    .main-review-list-review .main-review-list-label { margin-bottom: 8px; }
+    .main-review-list-actions a:last-child { border-color: #d8dce1; background: #e9ebed; color: #344054; }
+    .main-review-list-review { display: flex; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; margin: 10px 12px 4px; padding: 14px 16px 10px; border: 1px solid #eceef0; border-radius: 10px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .main-review-list-review:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+    .main-review-list-review .main-review-list-label { margin-bottom: 8px; background: #f4f4f4; color: #5f6670; }
     .main-review-list-review .review-author { font-size: 14px; }
     .main-review-list-review .review-card-meta { justify-content: flex-start; gap: 8px 12px; margin-bottom: 8px; }
-    .main-review-list-review h4 { min-height: 0 !important; margin-bottom: 8px !important; font-size: 16px !important; }
-    .main-review-list-review .review-card-body { min-height: 0; font-size: 14px; -webkit-line-clamp: 4; line-clamp: 4; }
+    .main-review-list-review h4 { display: -webkit-box; min-height: 0 !important; max-height: 2.7em; overflow: hidden; margin: 2px 0 9px !important; color: #182230; font-size: 19px !important; font-weight: 800; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .main-review-list-review .review-card-body { display: -webkit-box; flex: 0 0 auto; min-height: 0; height: 6em; max-height: 6em; overflow: hidden; font-size: 14px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; text-overflow: ellipsis; }
+    .main-review-list-more { align-self: flex-end; margin-top: auto; padding-top: 8px; color: #667085; font-size: 12px; font-weight: 700; }
     .main-filter-empty[hidden] {
         display: none !important;
     }
@@ -941,6 +955,15 @@ $mainChunks = static function (array $rows, int $size): array {
                         slidesPerGroup: 1,
                         spaceBetween: 12,
                     },
+                    1024: {
+                        grid: {
+                            rows: 1,
+                            fill: 'row',
+                        },
+                        slidesPerView: 3,
+                        slidesPerGroup: 1,
+                        spaceBetween: 16,
+                    },
                 },
             });
             var prevBtn = reviewScope.querySelector('.swiper-nav-prev');
@@ -1000,30 +1023,33 @@ $mainChunks = static function (array $rows, int $size): array {
     #mainReviewModal.main-review-profile-test .c-modal-panel { width: min(920px, 100%); max-height: min(90vh, 860px); }
     #mainReviewModal.main-review-profile-test .c-modal-body { min-width: 0; padding: 20px clamp(14px, 3vw, 30px); }
     #mainReviewModal.main-review-profile-test .story-detail-wrap { width: 100%; max-width: 760px; margin-inline: auto; }
-    #mainReviewModal.main-review-profile-test .story-detail-card { min-width: 0; }
-    #mainReviewModal.main-review-profile-test .main-review-fc-profile { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin: 0 0 20px; padding: 16px; border: 1px solid #dce3ed; border-radius: 14px; background: #f8fafc; }
+    #mainReviewModal.main-review-profile-test .story-detail-card { display: flex; flex-direction: column; min-width: 0; }
+    #mainReviewModal.main-review-profile-test .main-review-story-content { margin-bottom: 12px; padding: 20px; border-radius: 12px; background: #fff; }
+    #mainReviewModal.main-review-profile-test .main-review-story-content > h3 { margin: 0 0 10px; color: #182230; font-size: clamp(22px, 3vw, 28px); font-weight: 800; line-height: 1.35; }
+    #mainReviewModal.main-review-profile-test .main-review-story-content .story-detail-body { margin-bottom: 0; }
+    #mainReviewModal.main-review-profile-test .main-review-fc-profile { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin: 0; padding: 16px; border: 0; border-radius: 12px; background: #f1f2f3; }
     .main-review-fc-profile-image { display: block; flex: 0 0 58px; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; background: #e8edf3; }
     .main-review-fc-profile-image.is-empty { background: #e8edf3; }
     .main-review-fc-profile-info { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; gap: 3px; }
     .main-review-fc-profile-label { color: #607080; font-size: 12px; font-weight: 700; }
     .main-review-fc-profile-info strong { overflow-wrap: anywhere; color: #182230; font-size: 16px; }
     .main-review-fc-profile-info > span:last-child { overflow-wrap: anywhere; color: #667085; font-size: 13px; line-height: 1.45; }
+    .main-review-fc-profile-info .main-review-fc-profile-rating { color: #354256; font-size: 13px; font-weight: 700; }
     .main-review-fc-profile-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .main-review-fc-profile-link, .main-review-fc-counsel-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; box-sizing: border-box; padding: 8px 13px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #243247; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-    .main-review-fc-counsel-link { border-color: #087f72; background: #087f72; color: #fff; }
+    .main-review-fc-counsel-link { border-color: #cbd1d8; background: #e9ebed; color: #344054; }
     @media (max-width: 640px) {
-        .review-bleed .review-card.main-review-list-split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-        .main-review-list-company { display: grid; grid-template-columns: 44px minmax(0, 1fr); justify-content: start; justify-items: start; gap: 3px 10px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--border); text-align: left; }
+        .review-bleed .review-card.main-review-list-split { grid-template-rows: auto auto; min-height: 0; }
+        .main-review-list-company { gap: 5px; margin: 3px 9px 8px; padding: 8px 10px; }
         .main-review-list-company .main-review-list-label { grid-column: 1 / -1; }
-        .main-review-list-avatar { grid-column: 1; grid-row: 2 / span 2; width: 40px; height: 40px; }
-        .main-review-list-company strong { grid-column: 2; align-self: end; }
-        .main-review-list-company-name, .main-review-list-region, .main-review-list-rating { grid-column: 2; }
-        .main-review-list-actions { grid-column: 1 / -1; }
-        .main-review-list-review { padding: 12px 14px 14px; }
+        .main-review-list-avatar { flex-basis: 42px; width: 42px; height: 42px; }
+        .main-review-list-actions { width: 100%; margin-top: 0; }
+        .main-review-list-review { margin: 8px 9px 3px; padding: 12px 12px 9px; }
         .main-review-list-review .review-card-body { -webkit-line-clamp: 3; line-clamp: 3; }
         #mainReviewModal.main-review-profile-test { align-items: center; padding: 14px; }
         #mainReviewModal.main-review-profile-test .c-modal-panel { width: 100%; max-height: 90vh; border-radius: 16px; }
         #mainReviewModal.main-review-profile-test .c-modal-body { padding: 14px; }
+        #mainReviewModal.main-review-profile-test .main-review-story-content { padding: 15px; }
         #mainReviewModal.main-review-profile-test .main-review-fc-profile { align-items: flex-start; flex-wrap: wrap; gap: 10px 12px; padding: 13px; }
         .main-review-fc-profile-image { flex-basis: 48px; width: 48px; height: 48px; }
         .main-review-fc-profile-info { flex-basis: calc(100% - 62px); }
